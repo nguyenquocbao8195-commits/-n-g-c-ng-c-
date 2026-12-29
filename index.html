@@ -36,15 +36,14 @@ padding: 7px 10px; border-radius: 10px; font-size: 12px; cursor: pointer;
 
 .card { background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
 
-.row-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .chip {
 background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
 padding: 5px 10px; border-radius: 99px; font-size: 12px; cursor: pointer;
 }
 .chip.active { background: #e2e8f0; color: #0f172a; border-color: #e2e8f0; font-weight: 700; }
 
-.radius-box { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.radius-box { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap; }
 .btn-gps {
 background: #172554; color: #93c5fd; border: 1px solid #1d4ed8;
 padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -173,7 +172,7 @@ background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12p
 <div class="card panel" id="addPanel">
 <h3>Thêm quán mới</h3>
 <label>Tên quán *</label>
-<input type="text" id="placeName" placeholder="VD: Phong Ký Mì Gia" />
+<input type="text" id="placeName" placeholder="Nhập tên quán của anh" />
 <div class="grid-2">
 <div>
 <label>Loại món</label>
@@ -191,12 +190,12 @@ background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12p
 </div>
 <div class="grid-2">
 <div>
-<label>Vĩ độ (lat - tùy chọn)</label>
-<input type="number" id="placeLat" step="any" placeholder="11.564" />
+<label>Vĩ độ (lat)</label>
+<input type="number" id="placeLat" step="any" placeholder="VD: 11.564" />
 </div>
 <div>
-<label>Kinh độ (lng - tùy chọn)</label>
-<input type="number" id="placeLng" step="any" placeholder="108.988" />
+<label>Kinh độ (lng)</label>
+<input type="number" id="placeLng" step="any" placeholder="VD: 108.988" />
 </div>
 </div>
 <label>Link Google Maps</label>
@@ -229,22 +228,23 @@ background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12p
 </div>
 
 <script>
+const STORAGE_KEY = "gacha_places_v2";
 const I18N = {
-vi: { title: "Gacha Ẩm Thực", sub: "4.0↓ Xanh lơ · 4.1–4.9 Tím · 5.0 Vàng", spin: "🎲 QUAY NGAY", ready: "Sẵn sàng quay!", meta: "Bấm QUAY NGAY để mở sao", all: "Tất cả", rice: "Cơm / Mì", street: "Ăn vặt", drink: "Trà sữa / Nước", other: "Khác", tiktok: "TikTok", maps: "Maps", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "BÌNH THƯỜNG (≤4.0★)", bPurple: "NGON (4.1–4.9★)", bGold: "SIÊU NGON (5.0★)", empty: "Không có quán phù hợp bộ lọc/bán kính" },
-en: { title: "Gacha Food", sub: "≤4.0 Blue · 4.1–4.9 Purple · 5.0 Gold", spin: "🎲 SPIN NOW", ready: "Ready to spin!", meta: "Tap SPIN NOW to pull stars", all: "All", rice: "Rice/Noodles", street: "Street", drink: "Drinks", other: "Other", tiktok: "TikTok", maps: "Maps", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "COMMON (≤4.0★)", bPurple: "RARE (4.1–4.9★)", bGold: "SSR (5.0★)", empty: "No spots match filter/radius" },
-ko: { title: "가챠 푸드", sub: "4.0↓ 블루 · 4.1–4.9 퍼플 · 5.0 골드", spin: "🎲 지금 돌리기", ready: "준비 완료!", meta: "별을 뽑아보세요", all: "전체", rice: "밥/면", street: "분식", drink: "음료", other: "기타", tiktok: "틱톡", maps: "지도", grab: "그랩푸드", shopee: "쇼피푸드", yt: "YouTube", bBlue: "일반 (≤4.0★)", bPurple: "맛집 (4.1–4.9★)", bGold: "최고 (5.0★)", empty: "조건에 맞는 가게가 없습니다" },
-ru: { title: "Gacha Food", sub: "≤4.0 Синий · 4.1–4.9 Фиол · 5.0 Золото", spin: "🎲 КРУТИТЬ", ready: "Готово!", meta: "Нажмите для запуска звёзд", all: "Все", rice: "Рис/Лапша", street: "Стрит-фуд", drink: "Напитки", other: "Другое", tiktok: "TikTok", maps: "Карты", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "ОБЫЧНО (≤4.0★)", bPurple: "ТОП (4.1–4.9★)", bGold: "ЛЕГЕНДА (5.0★)", empty: "Нет мест по фильтру" },
-zh: { title: "美食扭蛋", sub: "≤4.0 蓝 · 4.1–4.9 紫 · 5.0 金", spin: "🎲 立即抽奖", ready: "准备好了！", meta: "点击抽奖召唤星光", all: "全部", rice: "饭/面", street: "小吃", drink: "饮品", other: "其他", tiktok: "TikTok", maps: "地图", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "普通 (≤4.0★)", bPurple: "不错 (4.1–4.9★)", bGold: "超赞 (5.0★)", empty: "没有符合条件的店铺" }
+vi: { title: "Gacha Ẩm Thực", sub: "4.0↓ Xanh lơ · 4.1–4.9 Tím · 5.0 Vàng", spin: "🎲 QUAY NGAY", ready: "Sẵn sàng quay!", meta: "Bấm QUAY NGAY để mở sao", all: "Tất cả", rice: "Cơm / Mì", street: "Ăn vặt", drink: "Trà sữa / Nước", other: "Khác", tiktok: "TikTok", maps: "Maps", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "BÌNH THƯỜNG (≤4.0★)", bPurple: "NGON (4.1–4.9★)", bGold: "SIÊU NGON (5.0★)", empty: "Chưa có quán nào hợp lệ trong bán kính này", needGps: "Hãy bấm 📍 GPS để bật định vị chuẩn trước" },
+en: { title: "Gacha Food", sub: "≤4.0 Blue · 4.1–4.9 Purple · 5.0 Gold", spin: "🎲 SPIN NOW", ready: "Ready to spin!", meta: "Tap SPIN NOW to pull stars", all: "All", rice: "Rice/Noodles", street: "Street", drink: "Drinks", other: "Other", tiktok: "TikTok", maps: "Maps", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "COMMON (≤4.0★)", bPurple: "RARE (4.1–4.9★)", bGold: "SSR (5.0★)", empty: "No spots in this radius", needGps: "Tap 📍 GPS to enable location first" },
+ko: { title: "가챠 푸드", sub: "4.0↓ 블루 · 4.1–4.9 퍼플 · 5.0 골드", spin: "🎲 지금 돌리기", ready: "준비 완료!", meta: "별을 뽑아보세요", all: "전체", rice: "밥/면", street: "분식", drink: "음료", other: "기타", tiktok: "틱톡", maps: "지도", grab: "그랩푸드", shopee: "쇼피푸드", yt: "YouTube", bBlue: "일반 (≤4.0★)", bPurple: "맛집 (4.1–4.9★)", bGold: "최고 (5.0★)", empty: "반경 내 가게가 없습니다", needGps: "먼저 📍 GPS를 켜주세요" },
+ru: { title: "Gacha Food", sub: "≤4.0 Синий · 4.1–4.9 Фиол · 5.0 Золото", spin: "🎲 КРУТИТЬ", ready: "Готово!", meta: "Нажмите для запуска звёзд", all: "Все", rice: "Рис/Лапша", street: "Стрит-фуд", drink: "Напитки", other: "Другое", tiktok: "TikTok", maps: "Карты", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "ОБЫЧНО (≤4.0★)", bPurple: "ТОП (4.1–4.9★)", bGold: "ЛЕГЕНДА (5.0★)", empty: "Нет мест в радиусе", needGps: "Сначала включите 📍 GPS" },
+zh: { title: "美食扭蛋", sub: "≤4.0 蓝 · 4.1–4.9 紫 · 5.0 金", spin: "🎲 立即抽奖", ready: "准备好了！", meta: "点击抽奖召唤星光", all: "全部", rice: "饭/面", street: "小吃", drink: "饮品", other: "其他", tiktok: "TikTok", maps: "地图", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "普通 (≤4.0★)", bPurple: "不错 (4.1–4.9★)", bGold: "超赞 (5.0★)", empty: "该范围内没有店铺", needGps: "请先点击 📍 GPS 开启定位" }
 };
 
-const DEFAULT_PLACES = [
-{ name: "Quán Cơm Bình Dân", category: "rice", rating: 3.8, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" },
-{ name: "Phong Ký Mì Gia", category: "rice", rating: 4.6, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" },
-{ name: "Burger Việt", category: "street", rating: 5.0, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" }
-];
-
 let lang = localStorage.getItem("gacha_lang") || "vi";
-let places = JSON.parse(localStorage.getItem("gacha_places") || "null") || DEFAULT_PLACES;
+let places = [];
+try {
+const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+places = Array.isArray(saved) ? saved : [];
+} catch (_) {
+places = [];
+}
 let activeCat = "all";
 let userPos = null;
 let soundOn = true;
@@ -301,17 +301,19 @@ statusEl.textContent = "Đang định vị GPS...";
 navigator.geolocation.getCurrentPosition(
 (pos) => {
 userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-statusEl.textContent = `GPS: ${userPos.lat.toFixed(4)}, ${userPos.lng.toFixed(4)}`;
+statusEl.textContent = `GPS: ${userPos.lat.toFixed(4)}, ${userPos.lng.toFixed(4)} (±${Math.round(pos.coords.accuracy)}m)`;
 renderList();
 },
 (err) => {
+userPos = null;
 let msg = "Không thể lấy vị trí GPS";
-if (err.code === 1) msg = "Bạn đã từ chối quyền vị trí";
-else if (err.code === 2) msg = "Không xác định được vị trí";
-else if (err.code === 3) msg = "Hết thời gian chờ GPS";
+if (err.code === 1) msg = "Bị từ chối quyền vị trí (code 1)";
+else if (err.code === 2) msg = "Không xác định được vị trí (code 2)";
+else if (err.code === 3) msg = "Hết thời gian chờ GPS (code 3)";
 statusEl.textContent = msg;
+renderList();
 },
-{ enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+{ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
 );
 }
 
@@ -335,169 +337,7 @@ alpha: Math.random() * 0.7 + 0.3
 
 function spawnBurst(color) {
 const cx = canvas.width / 2, cy = canvas.height / 2;
-for (let i = 0; i < 34; i++) {function renderResult(place) {
-const t = I18N[lang];
-const tier = getTier(place.rating);
-const badge = document.getElementById("tierBadge");
-const stage = document.getElementById("resultStage");
-badge.className = "tier-badge " + tier.cls;
-stage.className = "stage " + tier.cls;
-badge.textContent = `${t[tier.labelKey]} · ${Number(place.rating).toFixed(1)}★`;
-
-let distText = "";
-if (userPos && place.lat != null && place.lng != null) {
-distText = ` · ${haversineKm(userPos.lat, userPos.lng, place.lat, place.lng).toFixed(1)} km`;
-}
-document.getElementById("resultName").textContent = place.name;
-document.getElementById("resultMeta").textContent = `${t[place.category] || t.other}${distText}`;
-
-const actions = document.getElementById("resultActions");
-actions.innerHTML = "";
-const tt = place.tiktokUrl || `https://www.tiktok.com/search?q=${encodeURIComponent(place.name)}`;
-const gm = place.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`;
-actions.innerHTML += `<a class="btn-link btn-tiktok" href="${tt}" target="_blank" rel="noopener">🎵 ${t.tiktok}</a>`;
-actions.innerHTML += `<a class="btn-link btn-maps" href="${gm}" target="_blank" rel="noopener">📍 ${t.maps}</a>`;
-if (place.grabUrl) actions.innerHTML += `<a class="btn-link btn-grab" href="${place.grabUrl}" target="_blank" rel="noopener">🛵 ${t.grab}</a>`;
-if (place.shopeeUrl) actions.innerHTML += `<a class="btn-link btn-shopee" href="${place.shopeeUrl}" target="_blank" rel="noopener">🍔 ${t.shopee}</a>`;
-const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(place.name + " review")}`;
-actions.innerHTML += `<a class="btn-yt-sub" href="${yt}" target="_blank" rel="noopener">▶ ${t.yt}</a>`;
-}
-
-function renderFilters() {
-const t = I18N[lang];
-const box = document.getElementById("categoryFilters");
-box.innerHTML = "";
-["all", "rice", "street", "drink", "other"].forEach(c => {
-const b = document.createElement("button");
-b.className = "chip" + (activeCat === c ? " active" : "");
-b.textContent = t[c];
-b.onclick = () => { activeCat = c; renderFilters(); renderList(); };
-box.appendChild(b);
-});
-}
-
-function renderList() {
-const t = I18N[lang];
-const list = document.getElementById("placeList");
-list.innerHTML = "";
-const filtered = getFilteredPlaces();
-if (!filtered.length) {
-const empty = document.createElement("div");
-empty.className = "place-item";
-empty.textContent = t.empty;
-list.appendChild(empty);
-return;
-}
-filtered.forEach(p => {
-const idx = places.indexOf(p);
-const dist = (userPos && p.lat != null && p.lng != null)
-? ` · ${haversineKm(userPos.lat, userPos.lng, p.lat, p.lng).toFixed(1)} km`
-: "";
-const row = document.createElement("div");
-row.className = "place-item";
-row.innerHTML = `<span>${p.name} <b>(${Number(p.rating).toFixed(1)}★)</b>${dist}</span><button class="btn-del">Xóa</button>`;
-row.querySelector("button").onclick = () => {
-if (idx > -1) places.splice(idx, 1);
-localStorage.setItem("gacha_places", JSON.stringify(places));
-renderList();
-};
-list.appendChild(row);
-});
-}
-
-function applyLang() {
-const t = I18N[lang];
-document.getElementById("t_title").textContent = t.title;
-document.getElementById("t_subtitle").textContent = t.sub;
-document.getElementById("btnSpin").textContent = t.spin;
-if (!lastPicked) {
-document.getElementById("resultName").textContent = t.ready;
-document.getElementById("resultMeta").textContent = t.meta;
-} else {
-renderResult(lastPicked);
-}
-renderFilters();
-renderList();
-}
-
-document.getElementById("btnGps").addEventListener("click", getCurrentLocation);
-document.getElementById("radiusSelect").addEventListener("change", renderList);
-
-document.getElementById("btnSpin").addEventListener("click", () => {
-const t = I18N[lang];
-const pool = getFilteredPlaces();
-if (!pool.length) {
-document.getElementById("resultName").textContent = t.empty;
-document.getElementById("resultMeta").textContent = "";
-document.getElementById("resultActions").innerHTML = "";
-return;
-}
-speedBoost = 8;
-playTone(440, 0.12, "triangle", 0.08);
-setTimeout(() => {
-speedBoost = 1;
-const picked = pool[Math.floor(Math.random() * pool.length)];
-lastPicked = picked;
-const tier = getTier(picked.rating);
-spawnBurst(tier.color);
-playTierSound(picked.rating);
-renderResult(picked);
-}, 650);
-});
-
-document.getElementById("btnSavePlace").addEventListener("click", () => {
-const name = document.getElementById("placeName").value.trim();
-if (!name) return alert("Vui lòng nhập tên quán!");
-const category = document.getElementById("placeCategory").value;
-const rating = Math.min(5, Math.max(1, Number(document.getElementById("placeRating").value) || 4.0));
-const latVal = document.getElementById("placeLat").value.trim();
-const lngVal = document.getElementById("placeLng").value.trim();
-const newPlace = {
-name,
-category,
-rating,
-lat: latVal === "" ? null : Number(latVal),
-lng: lngVal === "" ? null : Number(lngVal),
-mapsUrl: document.getElementById("placeMapsUrl").value.trim(),
-tiktokUrl: document.getElementById("placeTiktokUrl").value.trim(),
-grabUrl: document.getElementById("placeGrabUrl").value.trim(),
-shopeeUrl: document.getElementById("placeShopeeUrl").value.trim()
-};
-places.push(newPlace);
-localStorage.setItem("gacha_places", JSON.stringify(places));
-["placeName", "placeLat", "placeLng", "placeMapsUrl", "placeTiktokUrl", "placeGrabUrl", "placeShopeeUrl"].forEach(id => {
-document.getElementById(id).value = "";
-});
-renderList();
-});
-
-document.getElementById("btnToggleAdd").addEventListener("click", () => {
-document.getElementById("addPanel").classList.toggle("show");
-document.getElementById("vipPanel").classList.remove("show");
-});
-document.getElementById("btnToggleVip").addEventListener("click", () => {
-document.getElementById("vipPanel").classList.toggle("show");
-document.getElementById("addPanel").classList.remove("show");
-});
-document.getElementById("btnSound").addEventListener("click", (e) => {
-soundOn = !soundOn;
-e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
-});
-document.getElementById("langSelect").value = lang;
-document.getElementById("langSelect").addEventListener("change", (e) => {
-lang = e.target.value;
-localStorage.setItem("gacha_lang", lang);
-applyLang();
-});
-
-window.addEventListener("resize", initStars);
-applyLang();
-initStars();
-drawStars();
-</script>
-</body>
-</html>
-
+for (let i = 0; i < 34; i++) {
 const ang = (Math.PI * 2 * i) / 34 + Math.random() * 0.2;
 const spd = Math.random() * 4.5 + 1.8;
 bursts.push({ x: cx, y: cy, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, life: 1, color });
@@ -532,7 +372,8 @@ const radiusLimit = maxKm === "all" ? null : Number(maxKm);
 return places.filter(p => {
 if (activeCat !== "all" && p.category !== activeCat) return false;
 if (radiusLimit !== null && allowedRadii.has(radiusLimit)) {
-if (!userPos || p.lat == null || p.lng == null) return false;
+if (!userPos) return false;
+if (typeof p.lat !== "number" || typeof p.lng !== "number" || Number.isNaN(p.lat) || Number.isNaN(p.lng)) return false;
 return haversineKm(userPos.lat, userPos.lng, p.lat, p.lng) <= radiusLimit;
 }
 return true;
@@ -548,7 +389,7 @@ stage.className = "stage " + tier.cls;
 badge.textContent = `${t[tier.labelKey]} · ${Number(place.rating).toFixed(1)}★`;
 
 let distText = "";
-if (userPos && place.lat != null && place.lng != null) {
+if (userPos && typeof place.lat === "number" && typeof place.lng === "number") {
 distText = ` · ${haversineKm(userPos.lat, userPos.lng, place.lat, place.lng).toFixed(1)} km`;
 }
 document.getElementById("resultName").textContent = place.name;
@@ -587,13 +428,14 @@ const filtered = getFilteredPlaces();
 if (!filtered.length) {
 const empty = document.createElement("div");
 empty.className = "place-item";
-empty.textContent = t.empty;
+const maxKm = document.getElementById("radiusSelect").value;
+empty.textContent = (maxKm !== "all" && !userPos) ? t.needGps : t.empty;
 list.appendChild(empty);
 return;
 }
 filtered.forEach(p => {
 const idx = places.indexOf(p);
-const dist = (userPos && p.lat != null && p.lng != null)
+const dist = (userPos && typeof p.lat === "number" && typeof p.lng === "number")
 ? ` · ${haversineKm(userPos.lat, userPos.lng, p.lat, p.lng).toFixed(1)} km`
 : "";
 const row = document.createElement("div");
@@ -601,7 +443,7 @@ row.className = "place-item";
 row.innerHTML = `<span>${p.name} <b>(${Number(p.rating).toFixed(1)}★)</b>${dist}</span><button class="btn-del">Xóa</button>`;
 row.querySelector("button").onclick = () => {
 if (idx > -1) places.splice(idx, 1);
-localStorage.setItem("gacha_places", JSON.stringify(places));
+localStorage.setItem(STORAGE_KEY, JSON.stringify(places));
 renderList();
 };
 list.appendChild(row);
@@ -628,6 +470,13 @@ document.getElementById("radiusSelect").addEventListener("change", renderList);
 
 document.getElementById("btnSpin").addEventListener("click", () => {
 const t = I18N[lang];
+const maxKm = document.getElementById("radiusSelect").value;
+if (maxKm !== "all" && !userPos) {
+document.getElementById("resultName").textContent = t.needGps;
+document.getElementById("resultMeta").textContent = "";
+document.getElementById("resultActions").innerHTML = "";
+return;
+}
 const pool = getFilteredPlaces();
 if (!pool.length) {
 document.getElementById("resultName").textContent = t.empty;
@@ -655,19 +504,21 @@ const category = document.getElementById("placeCategory").value;
 const rating = Math.min(5, Math.max(1, Number(document.getElementById("placeRating").value) || 4.0));
 const latVal = document.getElementById("placeLat").value.trim();
 const lngVal = document.getElementById("placeLng").value.trim();
+const latNum = latVal === "" ? null : Number(latVal);
+const lngNum = lngVal === "" ? null : Number(lngVal);
 const newPlace = {
 name,
 category,
 rating,
-lat: latVal === "" ? null : Number(latVal),
-lng: lngVal === "" ? null : Number(lngVal),
+lat: (latNum !== null && !Number.isNaN(latNum)) ? latNum : null,
+lng: (lngNum !== null && !Number.isNaN(lngNum)) ? lngNum : null,
 mapsUrl: document.getElementById("placeMapsUrl").value.trim(),
 tiktokUrl: document.getElementById("placeTiktokUrl").value.trim(),
 grabUrl: document.getElementById("placeGrabUrl").value.trim(),
 shopeeUrl: document.getElementById("placeShopeeUrl").value.trim()
 };
 places.push(newPlace);
-localStorage.setItem("gacha_places", JSON.stringify(places));
+localStorage.setItem(STORAGE_KEY, JSON.stringify(places));
 ["placeName", "placeLat", "placeLng", "placeMapsUrl", "placeTiktokUrl", "placeGrabUrl", "placeShopeeUrl"].forEach(id => {
 document.getElementById(id).value = "";
 });
@@ -700,3 +551,4 @@ drawStars();
 </script>
 </body>
 </html>
+
