@@ -1,4 +1,3 @@
-Gacha Ẩm Thực - Bản hoàn chỉnh (GPS & lọc 1-20km)
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -316,7 +315,6 @@ statusEl.textContent = msg;
 );
 }
 
-// Canvas 3 tầng màu: xanh lơ, tím, vàng
 const canvas = document.getElementById("starCanvas");
 const ctx = canvas.getContext("2d");
 let stars = [], bursts = [], speedBoost = 1;
@@ -337,7 +335,169 @@ alpha: Math.random() * 0.7 + 0.3
 
 function spawnBurst(color) {
 const cx = canvas.width / 2, cy = canvas.height / 2;
-for (let i = 0; i < 34; i++) {
+for (let i = 0; i < 34; i++) {function renderResult(place) {
+const t = I18N[lang];
+const tier = getTier(place.rating);
+const badge = document.getElementById("tierBadge");
+const stage = document.getElementById("resultStage");
+badge.className = "tier-badge " + tier.cls;
+stage.className = "stage " + tier.cls;
+badge.textContent = `${t[tier.labelKey]} · ${Number(place.rating).toFixed(1)}★`;
+
+let distText = "";
+if (userPos && place.lat != null && place.lng != null) {
+distText = ` · ${haversineKm(userPos.lat, userPos.lng, place.lat, place.lng).toFixed(1)} km`;
+}
+document.getElementById("resultName").textContent = place.name;
+document.getElementById("resultMeta").textContent = `${t[place.category] || t.other}${distText}`;
+
+const actions = document.getElementById("resultActions");
+actions.innerHTML = "";
+const tt = place.tiktokUrl || `https://www.tiktok.com/search?q=${encodeURIComponent(place.name)}`;
+const gm = place.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`;
+actions.innerHTML += `<a class="btn-link btn-tiktok" href="${tt}" target="_blank" rel="noopener">🎵 ${t.tiktok}</a>`;
+actions.innerHTML += `<a class="btn-link btn-maps" href="${gm}" target="_blank" rel="noopener">📍 ${t.maps}</a>`;
+if (place.grabUrl) actions.innerHTML += `<a class="btn-link btn-grab" href="${place.grabUrl}" target="_blank" rel="noopener">🛵 ${t.grab}</a>`;
+if (place.shopeeUrl) actions.innerHTML += `<a class="btn-link btn-shopee" href="${place.shopeeUrl}" target="_blank" rel="noopener">🍔 ${t.shopee}</a>`;
+const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(place.name + " review")}`;
+actions.innerHTML += `<a class="btn-yt-sub" href="${yt}" target="_blank" rel="noopener">▶ ${t.yt}</a>`;
+}
+
+function renderFilters() {
+const t = I18N[lang];
+const box = document.getElementById("categoryFilters");
+box.innerHTML = "";
+["all", "rice", "street", "drink", "other"].forEach(c => {
+const b = document.createElement("button");
+b.className = "chip" + (activeCat === c ? " active" : "");
+b.textContent = t[c];
+b.onclick = () => { activeCat = c; renderFilters(); renderList(); };
+box.appendChild(b);
+});
+}
+
+function renderList() {
+const t = I18N[lang];
+const list = document.getElementById("placeList");
+list.innerHTML = "";
+const filtered = getFilteredPlaces();
+if (!filtered.length) {
+const empty = document.createElement("div");
+empty.className = "place-item";
+empty.textContent = t.empty;
+list.appendChild(empty);
+return;
+}
+filtered.forEach(p => {
+const idx = places.indexOf(p);
+const dist = (userPos && p.lat != null && p.lng != null)
+? ` · ${haversineKm(userPos.lat, userPos.lng, p.lat, p.lng).toFixed(1)} km`
+: "";
+const row = document.createElement("div");
+row.className = "place-item";
+row.innerHTML = `<span>${p.name} <b>(${Number(p.rating).toFixed(1)}★)</b>${dist}</span><button class="btn-del">Xóa</button>`;
+row.querySelector("button").onclick = () => {
+if (idx > -1) places.splice(idx, 1);
+localStorage.setItem("gacha_places", JSON.stringify(places));
+renderList();
+};
+list.appendChild(row);
+});
+}
+
+function applyLang() {
+const t = I18N[lang];
+document.getElementById("t_title").textContent = t.title;
+document.getElementById("t_subtitle").textContent = t.sub;
+document.getElementById("btnSpin").textContent = t.spin;
+if (!lastPicked) {
+document.getElementById("resultName").textContent = t.ready;
+document.getElementById("resultMeta").textContent = t.meta;
+} else {
+renderResult(lastPicked);
+}
+renderFilters();
+renderList();
+}
+
+document.getElementById("btnGps").addEventListener("click", getCurrentLocation);
+document.getElementById("radiusSelect").addEventListener("change", renderList);
+
+document.getElementById("btnSpin").addEventListener("click", () => {
+const t = I18N[lang];
+const pool = getFilteredPlaces();
+if (!pool.length) {
+document.getElementById("resultName").textContent = t.empty;
+document.getElementById("resultMeta").textContent = "";
+document.getElementById("resultActions").innerHTML = "";
+return;
+}
+speedBoost = 8;
+playTone(440, 0.12, "triangle", 0.08);
+setTimeout(() => {
+speedBoost = 1;
+const picked = pool[Math.floor(Math.random() * pool.length)];
+lastPicked = picked;
+const tier = getTier(picked.rating);
+spawnBurst(tier.color);
+playTierSound(picked.rating);
+renderResult(picked);
+}, 650);
+});
+
+document.getElementById("btnSavePlace").addEventListener("click", () => {
+const name = document.getElementById("placeName").value.trim();
+if (!name) return alert("Vui lòng nhập tên quán!");
+const category = document.getElementById("placeCategory").value;
+const rating = Math.min(5, Math.max(1, Number(document.getElementById("placeRating").value) || 4.0));
+const latVal = document.getElementById("placeLat").value.trim();
+const lngVal = document.getElementById("placeLng").value.trim();
+const newPlace = {
+name,
+category,
+rating,
+lat: latVal === "" ? null : Number(latVal),
+lng: lngVal === "" ? null : Number(lngVal),
+mapsUrl: document.getElementById("placeMapsUrl").value.trim(),
+tiktokUrl: document.getElementById("placeTiktokUrl").value.trim(),
+grabUrl: document.getElementById("placeGrabUrl").value.trim(),
+shopeeUrl: document.getElementById("placeShopeeUrl").value.trim()
+};
+places.push(newPlace);
+localStorage.setItem("gacha_places", JSON.stringify(places));
+["placeName", "placeLat", "placeLng", "placeMapsUrl", "placeTiktokUrl", "placeGrabUrl", "placeShopeeUrl"].forEach(id => {
+document.getElementById(id).value = "";
+});
+renderList();
+});
+
+document.getElementById("btnToggleAdd").addEventListener("click", () => {
+document.getElementById("addPanel").classList.toggle("show");
+document.getElementById("vipPanel").classList.remove("show");
+});
+document.getElementById("btnToggleVip").addEventListener("click", () => {
+document.getElementById("vipPanel").classList.toggle("show");
+document.getElementById("addPanel").classList.remove("show");
+});
+document.getElementById("btnSound").addEventListener("click", (e) => {
+soundOn = !soundOn;
+e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
+});
+document.getElementById("langSelect").value = lang;
+document.getElementById("langSelect").addEventListener("change", (e) => {
+lang = e.target.value;
+localStorage.setItem("gacha_lang", lang);
+applyLang();
+});
+
+window.addEventListener("resize", initStars);
+applyLang();
+initStars();
+drawStars();
+</script>
+</body>
+</html>
+
 const ang = (Math.PI * 2 * i) / 34 + Math.random() * 0.2;
 const spd = Math.random() * 4.5 + 1.8;
 bursts.push({ x: cx, y: cy, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, life: 1, color });
@@ -371,14 +531,13 @@ const allowedRadii = new Set([1, 2, 3, 5, 10, 20]);
 const radiusLimit = maxKm === "all" ? null : Number(maxKm);
 return places.filter(p => {
 if (activeCat !== "all" && p.category !== activeCat) return false;
-if (radiusLimit !== null && allowedRadii.has(radiusLimit) && userPos) {
-if (p.lat == null || p.lng == null) return false;
+if (radiusLimit !== null && allowedRadii.has(radiusLimit)) {
+if (!userPos || p.lat == null || p.lng == null) return false;
 return haversineKm(userPos.lat, userPos.lng, p.lat, p.lng) <= radiusLimit;
 }
 return true;
 });
 }
-
 function renderResult(place) {
 const t = I18N[lang];
 const tier = getTier(place.rating);
