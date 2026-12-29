@@ -1,449 +1,543 @@
+Gacha Ẩm Thực - Bản hoàn chỉnh (GPS & lọc 1-20km)
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gacha Ẩm Thực</title>
-  <style>
-    :root {
-      --bg: #070b14; --card: #111827; --card-2: #0a101d; --text: #f8fafc; --muted: #94a3b8;
-      --border: #263349; --tier-blue: #38bdf8; --tier-purple: #c084fc; --tier-gold: #facc15;
-      --grab: #00b14f; --shopee: #ee4d2d; --maps: #2563eb; --tiktok: #020617; --radius: 16px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand h1 { font-size: 20px; font-weight: 800; }
-    .brand p { font-size: 12px; color: var(--muted); }
-    .controls-top { display: flex; gap: 6px; align-items: center; }
-    select.ui-select, .btn-icon { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 10px; border-radius: 10px; font-size: 12px; cursor: pointer; }
-    .card { background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .chip { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); padding: 5px 10px; border-radius: 99px; font-size: 12px; cursor: pointer; }
-    .chip.active { background: #e2e8f0; color: #0f172a; border-color: #e2e8f0; font-weight: 700; }
-    .radius-box { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap; }
-    .btn-gps { background: #172554; color: #93c5fd; border: 1px solid #1d4ed8; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .stage { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid var(--border); background: #050811; min-height: 215px; display: flex; align-items: center; justify-content: center; transition: transform 0.14s ease, box-shadow 0.25s ease; }
-    .stage.anime-shake { animation: animeShake 0.11s infinite alternate; }
-    .stage.anime-flash::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-      background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.42) 50%, transparent 80%);
-      animation: animeSlash 0.45s ease-out forwards;
-    }
-    @keyframes animeShake {
-      0% { transform: translate(-1.5px, 1px) scale(1.01); }
-      100% { transform: translate(1.5px, -1px) scale(1.02); }
-    }
-    @keyframes animeSlash {
-      0% { transform: translateX(-110%) skewX(-18deg); opacity: 0.9; }
-      100% { transform: translateX(130%) skewX(-18deg); opacity: 0; }
-    }
-    canvas#starCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .result-overlay { position: relative; z-index: 2; width: 100%; padding: 18px 14px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .tier-badge { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px; border: 1px solid currentColor; text-transform: uppercase; background: rgba(5,8,17,0.72); }
-    .tier-blue { color: var(--tier-blue); box-shadow: 0 0 18px rgba(56,189,248,0.28); border-color: rgba(56,189,248,0.65) !important; }
-    .tier-purple { color: var(--tier-purple); box-shadow: 0 0 22px rgba(192,132,252,0.35); border-color: rgba(192,132,252,0.75) !important; }
-    .tier-gold { color: var(--tier-gold); box-shadow: 0 0 28px rgba(250,204,21,0.45); border-color: rgba(250,204,21,0.9) !important; }
-    .result-name { font-size: 21px; font-weight: 900; text-shadow: 0 0 16px rgba(0,0,0,0.9); }
-    .result-meta { font-size: 12px; color: #cbd5e1; }
-    .actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; width: 100%; margin-top: 4px; }
-    .btn-link { text-decoration: none; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 11px; border-radius: 10px; flex: 1 1 calc(50% - 7px); min-width: 115px; }
-    .btn-tiktok { background: var(--tiktok); border: 1px solid #475569; }
-    .btn-maps { background: var(--maps); }
-    .btn-grab { background: var(--grab); }
-    .btn-shopee { background: var(--shopee); }
-    .btn-yt-sub { background: rgba(15,23,42,0.75); color: var(--muted); border: 1px solid var(--border); font-size: 11px; padding: 4px 10px; border-radius: 8px; text-decoration: none; }
-    .btn-spin { width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(90deg, #38bdf8, #c084fc, #facc15); color: #070b14; font-size: 16px; font-weight: 900; cursor: pointer; }
-    .toolbar { display: flex; gap: 8px; }
-    .btn-sec { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
-    .panel { display: none; flex-direction: column; gap: 9px; }
-    .panel.show { display: flex; }
-    label { font-size: 12px; color: var(--muted); margin-bottom: -5px; }
-    input, select.input { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 13px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .place-list { max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .place-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12px; }
-    .btn-del { background: #ef4444; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
-    .vip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .vip-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
-    .vip-price { font-size: 18px; font-weight: 900; color: var(--tier-gold); margin: 4px 0; }
-    .err-bar { display: none; background: #450a0a; border: 1px solid #ef4444; color: #fecaca; padding: 8px 10px; border-radius: 10px; font-size: 12px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gacha Ẩm Thực</title>
+<style>
+:root {
+--bg: #070b14;
+--card: #111827;
+--card-2: #0a101d;
+--text: #f8fafc;
+--muted: #94a3b8;
+--border: #263349;
+--tier-blue: #38bdf8;
+--tier-purple: #c084fc;
+--tier-gold: #facc15;
+--grab: #00b14f;
+--shopee: #ee4d2d;
+--maps: #2563eb;
+--tiktok: #020617;
+--radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; display: flex; justify-content: center; }
+.app { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; }
+
+.header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.brand h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.2px; }
+.brand p { font-size: 12px; color: var(--muted); }
+.controls-top { display: flex; gap: 6px; align-items: center; }
+select.ui-select, .btn-icon {
+background: var(--card); color: var(--text); border: 1px solid var(--border);
+padding: 7px 10px; border-radius: 10px; font-size: 12px; cursor: pointer;
+}
+
+.card { background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+
+.row-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+padding: 5px 10px; border-radius: 99px; font-size: 12px; cursor: pointer;
+}
+.chip.active { background: #e2e8f0; color: #0f172a; border-color: #e2e8f0; font-weight: 700; }
+
+.radius-box { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.btn-gps {
+background: #172554; color: #93c5fd; border: 1px solid #1d4ed8;
+padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+.stage {
+position: relative; overflow: hidden; border-radius: 14px;
+border: 1px solid var(--border); background: #050811; min-height: 215px;
+display: flex; align-items: center; justify-content: center;
+}
+canvas#starCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.result-overlay {
+position: relative; z-index: 2; width: 100%; padding: 18px 14px; text-align: center;
+display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.tier-badge {
+font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px;
+border: 1px solid currentColor; text-transform: uppercase; letter-spacing: 0.6px;
+}
+.tier-blue { color: var(--tier-blue); box-shadow: 0 0 18px rgba(56,189,248,0.28); border-color: rgba(56,189,248,0.65) !important; }
+.tier-purple { color: var(--tier-purple); box-shadow: 0 0 22px rgba(192,132,252,0.35); border-color: rgba(192,132,252,0.75) !important; }
+.tier-gold { color: var(--tier-gold); box-shadow: 0 0 28px rgba(250,204,21,0.45); border-color: rgba(250,204,21,0.9) !important; }
+
+.result-name { font-size: 21px; font-weight: 900; text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
+.result-meta { font-size: 12px; color: #cbd5e1; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; width: 100%; margin-top: 4px; }
+.btn-link {
+text-decoration: none; color: #fff; font-size: 12px; font-weight: 700;
+padding: 8px 11px; border-radius: 10px; flex: 1 1 calc(50% - 7px); min-width: 115px;
+}
+.btn-tiktok { background: var(--tiktok); border: 1px solid #475569; }
+.btn-maps { background: var(--maps); }
+.btn-grab { background: var(--grab); }
+.btn-shopee { background: var(--shopee); }
+.btn-yt-sub {
+background: rgba(15,23,42,0.75); color: var(--muted); border: 1px solid var(--border);
+font-size: 11px; padding: 4px 10px; border-radius: 8px; text-decoration: none;
+}
+
+.btn-spin {
+width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 12px;
+background: linear-gradient(90deg, #38bdf8, #c084fc, #facc15);
+color: #070b14; font-size: 16px; font-weight: 900; cursor: pointer;
+}
+
+.toolbar { display: flex; gap: 8px; }
+.btn-sec {
+flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+
+.panel { display: none; flex-direction: column; gap: 9px; }
+.panel.show { display: flex; }
+label { font-size: 12px; color: var(--muted); margin-bottom: -5px; }
+input, select.input {
+width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+background: var(--card-2); color: var(--text); font-size: 13px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.place-list { max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.place-item {
+display: flex; justify-content: space-between; align-items: center; gap: 8px;
+background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12px;
+}
+.btn-del { background: #ef4444; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+.vip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vip-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.vip-price { font-size: 18px; font-weight: 900; color: var(--tier-gold); margin: 4px 0; }
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="err-bar" id="errBar"></div>
-    <div class="header">
-      <div class="brand">
-        <h1 id="t_title">Gacha Ẩm Thực</h1>
-        <p id="t_subtitle">4.0↓ Xanh lơ · 4.1–4.9 Tím · 5.0 Vàng</p>
-      </div>
-      <div class="controls-top">
-        <button class="btn-icon" id="btnSound" type="button">🔊</button>
-        <select class="ui-select" id="langSelect">
-          <option value="vi">🇻🇳 VI</option>
-          <option value="en">🇺🇸 EN</option>
-          <option value="ko">🇰🇷 KO</option>
-          <option value="ru">🇷🇺 RU</option>
-          <option value="zh">🇨🇳 ZH</option>
-        </select>
-      </div>
-    </div>
+<div class="app">
+<div class="header">
+<div class="brand">
+<h1 id="t_title">Gacha Ẩm Thực</h1>
+<p id="t_subtitle">4.0↓ Xanh lơ · 4.1–4.9 Tím · 5.0 Vàng</p>
+</div>
+<div class="controls-top">
+<button class="btn-icon" id="btnSound" title="Sound">🔊</button>
+<select class="ui-select" id="langSelect">
+<option value="vi">🇻🇳 VI</option>
+<option value="en">🇺🇸 EN</option>
+<option value="ko">🇰🇷 KO</option>
+<option value="ru">🇷🇺 RU</option>
+<option value="zh">🇨🇳 ZH</option>
+</select>
+</div>
+</div>
 
-    <div class="card">
-      <div class="filters" id="categoryFilters"></div>
-      <div class="radius-box">
-        <button class="btn-gps" id="btnGps" type="button">📍 GPS</button>
-        <select class="ui-select" id="radiusSelect">
-          <option value="all">Mọi khoảng cách</option>
-          <option value="1">≤ 1 km</option>
-          <option value="3">≤ 3 km</option>
-          <option value="5" selected>≤ 5 km</option>
-          <option value="10">≤ 10 km</option>
-          <option value="20">≤ 20 km</option>
-        </select>
-        <span id="gpsStatus">Chưa bật GPS</span>
-      </div>
-      <div class="stage" id="resultStage">
-        <canvas id="starCanvas"></canvas>
-        <div class="result-overlay">
-          <span class="tier-badge tier-blue" id="tierBadge">GACHA</span>
-          <div class="result-name" id="resultName">Sẵn sàng quay!</div>
-          <div class="result-meta" id="resultMeta">Bấm QUAY NGAY để mở sao</div>
-          <div class="actions" id="resultActions"></div>
-        </div>
-      </div>
-      <button class="btn-spin" id="btnSpin" type="button">🎲 QUAY NGAY</button>
-    </div>
+<div class="card">
+<div class="filters" id="categoryFilters"></div>
 
-    <div class="toolbar">
-      <button class="btn-sec" id="btnToggleAdd" type="button">+ Thêm quán</button>
-      <button class="btn-sec" id="btnToggleVip" type="button">👑 VIP</button>
-      <button class="btn-sec" id="btnResetData" type="button">↺ Reset</button>
-    </div>
+<div class="radius-box">
+<button class="btn-gps" id="btnGps">📍 GPS</button>
+<select class="ui-select" id="radiusSelect">
+<option value="all">Mọi khoảng cách</option>
+<option value="1">≤ 1 km</option>
+<option value="2">≤ 2 km</option>
+<option value="3">≤ 3 km</option>
+<option value="5" selected>≤ 5 km</option>
+<option value="10">≤ 10 km</option>
+<option value="20">≤ 20 km</option>
+</select>
+<span id="gpsStatus">Chưa bật GPS</span>
+</div>
 
-    <div class="card panel" id="addPanel">
-      <h3>Thêm quán mới</h3>
-      <label>Tên quán *</label>
-      <input type="text" id="placeName" placeholder="VD: Phong Ký Mì Gia" />
-      <div class="grid-2">
-        <div>
-          <label>Loại món</label>
-          <select class="input" id="placeCategory">
-            <option value="rice">Cơm / Mì</option>
-            <option value="street">Ăn vặt</option>
-            <option value="drink">Trà sữa / Nước</option>
-            <option value="other">Khác</option>
-          </select>
-        </div>
-        <div>
-          <label>Điểm sao (1.0–5.0)</label>
-          <input type="number" id="placeRating" min="1" max="5" step="0.1" value="4.5" />
-        </div>
-      </div>
-      <div class="grid-2">
-        <div><label>Vĩ độ (lat)</label><input type="number" id="placeLat" step="any" placeholder="11.564" /></div>
-        <div><label>Kinh độ (lng)</label><input type="number" id="placeLng" step="any" placeholder="108.988" /></div>
-      </div>
-      <label>Link Google Maps</label><input type="url" id="placeMapsUrl" placeholder="https://maps.google.com/..." />
-      <label>Link TikTok</label><input type="url" id="placeTiktokUrl" placeholder="Để trống sẽ tự search tên quán" />
-      <label>Link GrabFood</label><input type="url" id="placeGrabUrl" placeholder="Chỉ hiện nút khi có link" />
-      <label>Link ShopeeFood</label><input type="url" id="placeShopeeUrl" placeholder="Chỉ hiện nút khi có link" />
-      <button class="btn-spin" id="btnSavePlace" type="button">Lưu quán</button>
-      <div class="place-list" id="placeList"></div>
-    </div>
+<div class="stage" id="resultStage">
+<canvas id="starCanvas"></canvas>
+<div class="result-overlay">
+<span class="tier-badge tier-blue" id="tierBadge">GACHA</span>
+<div class="result-name" id="resultName">Sẵn sàng quay!</div>
+<div class="result-meta" id="resultMeta">Bấm QUAY NGAY để mở sao</div>
+<div class="actions" id="resultActions"></div>
+</div>
+</div>
 
-    <div class="card panel" id="vipPanel">
-      <h3>Gói VIP (Demo)</h3>
-      <div class="vip-grid">
-        <div class="vip-card"><div>1 Tháng</div><div class="vip-price">$1</div><div style="font-size:11px;color:var(--muted)">~25.000đ</div></div>
-        <div class="vip-card"><div>1 Năm</div><div class="vip-price">$7</div><div style="font-size:11px;color:var(--muted)">~175.000đ</div></div>
-      </div>
-    </div>
-  </div>
+<button class="btn-spin" id="btnSpin">🎲 QUAY NGAY</button>
+</div>
 
-  <script>
-    const showErr = msg => {
-      const el = document.getElementById("errBar");
-      if (el) { el.style.display = "block"; el.textContent = "Lỗi JS: " + msg; }
-    };
-    window.addEventListener("error", e => showErr(e.message || "Script error"));
+<div class="toolbar">
+<button class="btn-sec" id="btnToggleAdd">+ Thêm quán</button>
+<button class="btn-sec" id="btnToggleVip">👑 VIP</button>
+</div>
 
-    const I18N = {
-      vi: { title: "Gacha Ẩm Thực", sub: "4.0↓ Xanh lơ · 4.1–4.9 Tím · 5.0 Vàng", spin: "🎲 QUAY NGAY", ready: "Sẵn sàng quay!", meta: "Bấm QUAY NGAY để mở sao", all: "Tất cả", rice: "Cơm / Mì", street: "Ăn vặt", drink: "Trà sữa / Nước", other: "Khác", tiktok: "TikTok", maps: "Maps", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "BÌNH THƯỜNG (≤4.0★)", bPurple: "NGON (4.1–4.9★)", bGold: "SIÊU NGON (5.0★)", empty: "Không có quán phù hợp bộ lọc/bán kính" },
-      en: { title: "Gacha Food", sub: "≤4.0 Blue · 4.1–4.9 Purple · 5.0 Gold", spin: "🎲 SPIN NOW", ready: "Ready to spin!", meta: "Tap SPIN NOW to pull stars", all: "All", rice: "Rice/Noodles", street: "Street", drink: "Drinks", other: "Other", tiktok: "TikTok", maps: "Maps", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "COMMON (≤4.0★)", bPurple: "RARE (4.1–4.9★)", bGold: "SSR (5.0★)", empty: "No spots match filter/radius" },
-      ko: { title: "가챠 푸드", sub: "4.0↓ 블루 · 4.1–4.9 퍼플 · 5.0 골드", spin: "🎲 지금 돌리기", ready: "준비 완료!", meta: "별을 뽑아보세요", all: "전체", rice: "밥/면", street: "분식", drink: "음료", other: "기타", tiktok: "틱톡", maps: "지도", grab: "그랩푸드", shopee: "쇼피푸드", yt: "YouTube", bBlue: "일반 (≤4.0★)", bPurple: "맛집 (4.1–4.9★)", bGold: "최고 (5.0★)", empty: "조건에 맞는 가게가 없습니다" },
-      ru: { title: "Gacha Food", sub: "≤4.0 Синий · 4.1–4.9 Фиол · 5.0 Золото", spin: "🎲 КРУТИТЬ", ready: "Готово!", meta: "Нажмите для запуска звёзд", all: "Все", rice: "Рис/Лапша", street: "Стрит-фуд", drink: "Напитки", other: "Другое", tiktok: "TikTok", maps: "Карты", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "ОБЫЧНО (≤4.0★)", bPurple: "ТОП (4.1–4.9★)", bGold: "ЛЕГЕНДА (5.0★)", empty: "Нет мест по фильтру" },
-      zh: { title: "美食扭蛋", sub: "≤4.0 蓝 · 4.1–4.9 紫 · 5.0 金", spin: "🎲 立即抽奖", ready: "准备好了！", meta: "点击抽奖召唤星光", all: "全部", rice: "饭/面", street: "小吃", drink: "饮品", other: "其他", tiktok: "TikTok", maps: "地图", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "普通 (≤4.0★)", bPurple: "不错 (4.1–4.9★)", bGold: "超赞 (5.0★)", empty: "没有符合条件的店铺" }
-    };
-    const DEFAULT_PLACES = [
-      { name: "Quán Cơm Bình Dân", category: "rice", rating: 3.8, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" },
-      { name: "Phong Ký Mì Gia", category: "rice", rating: 4.6, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" },
-      { name: "Burger Việt", category: "street", rating: 5.0, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" }
-    ];
-    const safeGet = (k, fb) => { try { return localStorage.getItem(k) ?? fb; } catch (_) { return fb; } };
-    const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+<div class="card panel" id="addPanel">
+<h3>Thêm quán mới</h3>
+<label>Tên quán *</label>
+<input type="text" id="placeName" placeholder="VD: Phong Ký Mì Gia" />
+<div class="grid-2">
+<div>
+<label>Loại món</label>
+<select class="input" id="placeCategory">
+<option value="rice">Cơm / Mì</option>
+<option value="street">Ăn vặt</option>
+<option value="drink">Trà sữa / Nước</option>
+<option value="other">Khác</option>
+</select>
+</div>
+<div>
+<label>Điểm sao (1.0–5.0)</label>
+<input type="number" id="placeRating" min="1" max="5" step="0.1" value="4.5" />
+</div>
+</div>
+<div class="grid-2">
+<div>
+<label>Vĩ độ (lat - tùy chọn)</label>
+<input type="number" id="placeLat" step="any" placeholder="11.564" />
+</div>
+<div>
+<label>Kinh độ (lng - tùy chọn)</label>
+<input type="number" id="placeLng" step="any" placeholder="108.988" />
+</div>
+</div>
+<label>Link Google Maps</label>
+<input type="url" id="placeMapsUrl" placeholder="https://maps.google.com/..." />
+<label>Link TikTok (tùy chọn)</label>
+<input type="url" id="placeTiktokUrl" placeholder="Để trống sẽ tự search tên quán" />
+<label>Link GrabFood (tùy chọn)</label>
+<input type="url" id="placeGrabUrl" placeholder="Chỉ hiện nút khi có link" />
+<label>Link ShopeeFood (tùy chọn)</label>
+<input type="url" id="placeShopeeUrl" placeholder="Chỉ hiện nút khi có link" />
+<button class="btn-spin" id="btnSavePlace">Lưu quán</button>
+<div class="place-list" id="placeList"></div>
+</div>
 
-    let lang = safeGet("gacha_lang", "vi");
-    if (!I18N[lang]) lang = "vi";
-    let places = (() => {
-      try { const p = JSON.parse(safeGet("gacha_places", "null")); return Array.isArray(p) && p.length ? p : DEFAULT_PLACES.slice(); }
-      catch (_) { return DEFAULT_PLACES.slice(); }
-    })();
-    let activeCat = "all", userPos = null, soundOn = true, audioCtx = null, lastPicked = null, spinning = false;
+<div class="card panel" id="vipPanel">
+<h3>Gói VIP (Demo)</h3>
+<div class="vip-grid">
+<div class="vip-card">
+<div>1 Tháng</div>
+<div class="vip-price">$1</div>
+<div style="font-size:11px;color:var(--muted)">~25.000đ</div>
+</div>
+<div class="vip-card">
+<div>1 Năm</div>
+<div class="vip-price">$7</div>
+<div style="font-size:11px;color:var(--muted)">~175.000đ</div>
+</div>
+</div>
+</div>
+</div>
 
-    const playTone = (freq, dur = 0.08, type = "triangle", gainVal = 0.08) => {
-      if (!soundOn) return;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        audioCtx = audioCtx || new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = type; osc.frequency.value = freq; gain.gain.value = gainVal;
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-        osc.stop(audioCtx.currentTime + dur);
-      } catch (_) {}
-    };
+<script>
+const I18N = {
+vi: { title: "Gacha Ẩm Thực", sub: "4.0↓ Xanh lơ · 4.1–4.9 Tím · 5.0 Vàng", spin: "🎲 QUAY NGAY", ready: "Sẵn sàng quay!", meta: "Bấm QUAY NGAY để mở sao", all: "Tất cả", rice: "Cơm / Mì", street: "Ăn vặt", drink: "Trà sữa / Nước", other: "Khác", tiktok: "TikTok", maps: "Maps", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "BÌNH THƯỜNG (≤4.0★)", bPurple: "NGON (4.1–4.9★)", bGold: "SIÊU NGON (5.0★)", empty: "Không có quán phù hợp bộ lọc/bán kính" },
+en: { title: "Gacha Food", sub: "≤4.0 Blue · 4.1–4.9 Purple · 5.0 Gold", spin: "🎲 SPIN NOW", ready: "Ready to spin!", meta: "Tap SPIN NOW to pull stars", all: "All", rice: "Rice/Noodles", street: "Street", drink: "Drinks", other: "Other", tiktok: "TikTok", maps: "Maps", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "COMMON (≤4.0★)", bPurple: "RARE (4.1–4.9★)", bGold: "SSR (5.0★)", empty: "No spots match filter/radius" },
+ko: { title: "가챠 푸드", sub: "4.0↓ 블루 · 4.1–4.9 퍼플 · 5.0 골드", spin: "🎲 지금 돌리기", ready: "준비 완료!", meta: "별을 뽑아보세요", all: "전체", rice: "밥/면", street: "분식", drink: "음료", other: "기타", tiktok: "틱톡", maps: "지도", grab: "그랩푸드", shopee: "쇼피푸드", yt: "YouTube", bBlue: "일반 (≤4.0★)", bPurple: "맛집 (4.1–4.9★)", bGold: "최고 (5.0★)", empty: "조건에 맞는 가게가 없습니다" },
+ru: { title: "Gacha Food", sub: "≤4.0 Синий · 4.1–4.9 Фиол · 5.0 Золото", spin: "🎲 КРУТИТЬ", ready: "Готово!", meta: "Нажмите для запуска звёзд", all: "Все", rice: "Рис/Лапша", street: "Стрит-фуд", drink: "Напитки", other: "Другое", tiktok: "TikTok", maps: "Карты", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "ОБЫЧНО (≤4.0★)", bPurple: "ТОП (4.1–4.9★)", bGold: "ЛЕГЕНДА (5.0★)", empty: "Нет мест по фильтру" },
+zh: { title: "美食扭蛋", sub: "≤4.0 蓝 · 4.1–4.9 紫 · 5.0 金", spin: "🎲 立即抽奖", ready: "准备好了！", meta: "点击抽奖召唤星光", all: "全部", rice: "饭/面", street: "小吃", drink: "饮品", other: "其他", tiktok: "TikTok", maps: "地图", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "普通 (≤4.0★)", bPurple: "不错 (4.1–4.9★)", bGold: "超赞 (5.0★)", empty: "没有符合条件的店铺" }
+};
 
-    const playTierSound = r => {
-      if (r >= 5.0) [660, 880, 1174, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.22, "sine", 0.11), i * 75));
-      else if (r >= 4.1) [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.15, "triangle", 0.09), i * 70));
-      else playTone(392, 0.16, "sine", 0.07);
-    };
+const DEFAULT_PLACES = [
+{ name: "Quán Cơm Bình Dân", category: "rice", rating: 3.8, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" },
+{ name: "Phong Ký Mì Gia", category: "rice", rating: 4.6, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" },
+{ name: "Burger Việt", category: "street", rating: 5.0, lat: null, lng: null, mapsUrl: "", tiktokUrl: "", grabUrl: "", shopeeUrl: "" }
+];
 
-    const getTier = r => {
-      const n = Number(r) || 4.0;
-      if (n >= 5.0) return { cls: "tier-gold", color: "#facc15", labelKey: "bGold" };
-      if (n >= 4.1) return { cls: "tier-purple", color: "#c084fc", labelKey: "bPurple" };
-      return { cls: "tier-blue", color: "#38bdf8", labelKey: "bBlue" };
-    };
+let lang = localStorage.getItem("gacha_lang") || "vi";
+let places = JSON.parse(localStorage.getItem("gacha_places") || "null") || DEFAULT_PLACES;
+let activeCat = "all";
+let userPos = null;
+let soundOn = true;
+let audioCtx = null;
+let lastPicked = null;
 
-    const haversineKm = (lat1, lon1, lat2, lon2) => {
-      const R = 6371, toRad = d => d * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
-      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    };
+function playTone(freq, duration = 0.08, type = "triangle", gainVal = 0.08) {
+if (!soundOn) return;
+try {
+audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = type;
+osc.frequency.value = freq;
+gain.gain.value = gainVal;
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start();
+gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+osc.stop(audioCtx.currentTime + duration);
+} catch (_) {}
+}
 
-    const canvas = document.getElementById("starCanvas");
-    const ctx = canvas ? canvas.getContext("2d") : null;
-    let stars = [], speedLines = [], bursts = [], animeMode = false, ringAngle = 0, accentColor = "#38bdf8";
+function playTierSound(rating) {
+if (rating >= 5.0) {
+[660, 880, 1174, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.22, "sine", 0.11), i * 75));
+} else if (rating >= 4.1) {
+[523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.15, "triangle", 0.09), i * 70));
+} else {
+playTone(392, 0.16, "sine", 0.07);
+}
+}
 
-    const initStars = () => {
-      if (!canvas || !ctx) return;
-      const w = canvas.parentElement.clientWidth || 360, h = canvas.parentElement.clientHeight || 215;
-      canvas.width = w; canvas.height = h;
-      const palette = ["#38bdf8", "#38bdf8", "#c084fc", "#c084fc", "#facc15"];
-      stars = Array.from({ length: 52 }, (_, i) => ({
-        x: Math.random() * w, y: Math.random() * h,
-        r: i % 10 === 0 ? 3.1 : (Math.random() * 1.8 + 0.8),
-        vy: Math.random() * 0.7 + 0.25, color: palette[i % palette.length], alpha: Math.random() * 0.7 + 0.3
-      }));
-      speedLines = Array.from({ length: 28 }, (_, i) => ({
-        angle: (Math.PI * 2 * i) / 28 + Math.random() * 0.12,
-        len: Math.random() * 45 + 25,
-        width: Math.random() * 1.6 + 0.6,
-        color: palette[i % palette.length]
-      }));
-    };
+function getTier(rating) {
+const r = Number(rating) || 4.0;
+if (r >= 5.0) return { key: "gold", cls: "tier-gold", color: "#facc15", labelKey: "bGold" };
+if (r >= 4.1) return { key: "purple", cls: "tier-purple", color: "#c084fc", labelKey: "bPurple" };
+return { key: "blue", cls: "tier-blue", color: "#38bdf8", labelKey: "bBlue" };
+}
 
-    const spawnBurst = color => {
-      if (!canvas) return;
-      const cx = canvas.width / 2, cy = canvas.height / 2;
-      for (let i = 0; i < 34; i++) {
-        const ang = (Math.PI * 2 * i) / 34 + Math.random() * 0.2, spd = Math.random() * 4.5 + 1.8;
-        bursts.push({ x: cx, y: cy, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, life: 1, color });
-      }
-      const stage = document.getElementById("resultStage");
-      stage.classList.remove("anime-flash");
-      void stage.offsetWidth;
-      stage.classList.add("anime-flash");
-    };
+function haversineKm(lat1, lon1, lat2, lon2) {
+const R = 6371, toRad = d => d * Math.PI / 180;
+const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
-    const drawStars = () => {
-      if (canvas && ctx) {
-        const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
-        ctx.clearRect(0, 0, w, h);
+function getCurrentLocation() {
+const statusEl = document.getElementById("gpsStatus");
+if (!navigator.geolocation) {
+statusEl.textContent = "Trình duyệt không hỗ trợ GPS";
+return;
+}
+statusEl.textContent = "Đang định vị GPS...";
+navigator.geolocation.getCurrentPosition(
+(pos) => {
+userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+statusEl.textContent = `GPS: ${userPos.lat.toFixed(4)}, ${userPos.lng.toFixed(4)}`;
+renderList();
+},
+(err) => {
+let msg = "Không thể lấy vị trí GPS";
+if (err.code === 1) msg = "Bạn đã từ chối quyền vị trí";
+else if (err.code === 2) msg = "Không xác định được vị trí";
+else if (err.code === 3) msg = "Hết thời gian chờ GPS";
+statusEl.textContent = msg;
+},
+{ enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+);
+}
 
-        // Sao nền 3 tầng màu
-        for (const s of stars) {
-          s.y += s.vy * (animeMode ? 6.8 : 1);
-          if (s.y > h) { s.y = -4; s.x = Math.random() * w; }
-          ctx.globalAlpha = s.alpha; ctx.fillStyle = s.color;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-        }
+// Canvas 3 tầng màu: xanh lơ, tím, vàng
+const canvas = document.getElementById("starCanvas");
+const ctx = canvas.getContext("2d");
+let stars = [], bursts = [], speedBoost = 1;
 
-        // Hiệu ứng anime lúc quay: speed lines hướng tâm + vòng quét chakra
-        if (animeMode) {
-          ringAngle += 0.16;
-          const maxR = Math.hypot(cx, cy);
-          for (const l of speedLines) {
-            const jitter = Math.sin(ringAngle * 2 + l.angle * 5) * 14;
-            const rInner = Math.min(w, h) * 0.22 + jitter;
-            const rOuter = maxR;
-            ctx.globalAlpha = 0.42;
-            ctx.strokeStyle = l.color;
-            ctx.lineWidth = l.width;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(l.angle) * rInner, cy + Math.sin(l.angle) * rInner);
-            ctx.lineTo(cx + Math.cos(l.angle) * rOuter, cy + Math.sin(l.angle) * rOuter);
-            ctx.stroke();
-          }
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(ringAngle);
-          ctx.globalAlpha = 0.65;
-          ctx.strokeStyle = accentColor;
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([16, 10]);
-          ctx.beginPath();
-          ctx.arc(0, 0, Math.min(w, h) * 0.36, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+function initStars() {
+const rect = canvas.parentElement.getBoundingClientRect();
+canvas.width = rect.width; canvas.height = rect.height;
+const palette = ["#38bdf8", "#38bdf8", "#c084fc", "#c084fc", "#facc15"];
+stars = Array.from({ length: 58 }, (_, i) => ({
+x: Math.random() * canvas.width,
+y: Math.random() * canvas.height,
+r: i % 10 === 0 ? 3.2 : (Math.random() * 1.9 + 0.8),
+vy: Math.random() * 0.7 + 0.25,
+color: palette[i % palette.length],
+alpha: Math.random() * 0.7 + 0.3
+}));
+}
 
-        // Tia nổ khi chốt quán
-        for (let i = bursts.length - 1; i >= 0; i--) {
-          const b = bursts[i]; b.x += b.vx; b.y += b.vy; b.life -= 0.03;
-          ctx.globalAlpha = Math.max(0, b.life); ctx.fillStyle = b.color;
-          ctx.beginPath(); ctx.arc(b.x, b.y, 2.8, 0, Math.PI * 2); ctx.fill();
-          if (b.life <= 0) bursts.splice(i, 1);
-        }
-        ctx.globalAlpha = 1;
-      }
-      requestAnimationFrame(drawStars);
-    };
+function spawnBurst(color) {
+const cx = canvas.width / 2, cy = canvas.height / 2;
+for (let i = 0; i < 34; i++) {
+const ang = (Math.PI * 2 * i) / 34 + Math.random() * 0.2;
+const spd = Math.random() * 4.5 + 1.8;
+bursts.push({ x: cx, y: cy, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, life: 1, color });
+}
+}
 
-    const getFiltered = () => {
-      const maxKm = document.getElementById("radiusSelect").value;
-      return places.filter(p => {
-        if (activeCat !== "all" && p.category !== activeCat) return false;
-        if (maxKm !== "all" && userPos && p.lat != null && p.lng != null) {
-          return haversineKm(userPos.lat, userPos.lng, p.lat, p.lng) <= Number(maxKm);
-        }
-        return true;
-      });
-    };
+function drawStars() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+for (const s of stars) {
+s.y += s.vy * speedBoost;
+if (s.y > canvas.height) { s.y = -4; s.x = Math.random() * canvas.width; }
+ctx.globalAlpha = s.alpha;
+ctx.fillStyle = s.color;
+ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+}
+for (let i = bursts.length - 1; i >= 0; i--) {
+const b = bursts[i];
+b.x += b.vx; b.y += b.vy; b.life -= 0.03;
+ctx.globalAlpha = Math.max(0, b.life);
+ctx.fillStyle = b.color;
+ctx.beginPath(); ctx.arc(b.x, b.y, 2.8, 0, Math.PI * 2); ctx.fill();
+if (b.life <= 0) bursts.splice(i, 1);
+}
+ctx.globalAlpha = 1;
+requestAnimationFrame(drawStars);
+}
 
-    const renderResult = place => {
-      const t = I18N[lang], tier = getTier(place.rating);
-      accentColor = tier.color;
-      document.getElementById("tierBadge").className = "tier-badge " + tier.cls;
-      document.getElementById("resultStage").className = "stage " + tier.cls;
-      document.getElementById("tierBadge").textContent = `${t[tier.labelKey]} · ${Number(place.rating).toFixed(1)}★`;
-      const dist = (userPos && place.lat != null && place.lng != null) ? ` · ${haversineKm(userPos.lat, userPos.lng, place.lat, place.lng).toFixed(1)} km` : "";
-      document.getElementById("resultName").textContent = place.name;
-      document.getElementById("resultMeta").textContent = `${t[place.category] || t.other}${dist}`;
-      const actions = document.getElementById("resultActions");
-      const tt = place.tiktokUrl || `https://www.tiktok.com/search?q=${encodeURIComponent(place.name)}`;
-      const gm = place.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`;
-      actions.innerHTML =
-        `<a class="btn-link btn-tiktok" href="${tt}" target="_blank" rel="noopener">🎵 ${t.tiktok}</a>` +
-        `<a class="btn-link btn-maps" href="${gm}" target="_blank" rel="noopener">📍 ${t.maps}</a>` +
-        (place.grabUrl ? `<a class="btn-link btn-grab" href="${place.grabUrl}" target="_blank" rel="noopener">🛵 ${t.grab}</a>` : "") +
-        (place.shopeeUrl ? `<a class="btn-link btn-shopee" href="${place.shopeeUrl}" target="_blank" rel="noopener">🍔 ${t.shopee}</a>` : "") +
-        `<a class="btn-yt-sub" href="https://www.youtube.com/results?search_query=${encodeURIComponent(place.name + " review")}" target="_blank" rel="noopener">▶ ${t.yt}</a>`;
-    };
+function getFilteredPlaces() {
+const maxKm = document.getElementById("radiusSelect").value;
+const allowedRadii = new Set([1, 2, 3, 5, 10, 20]);
+const radiusLimit = maxKm === "all" ? null : Number(maxKm);
+return places.filter(p => {
+if (activeCat !== "all" && p.category !== activeCat) return false;
+if (radiusLimit !== null && allowedRadii.has(radiusLimit) && userPos) {
+if (p.lat == null || p.lng == null) return false;
+return haversineKm(userPos.lat, userPos.lng, p.lat, p.lng) <= radiusLimit;
+}
+return true;
+});
+}
 
-    const renderFilters = () => {
-      const t = I18N[lang], box = document.getElementById("categoryFilters");
-      box.innerHTML = "";
-      ["all", "rice", "street", "drink", "other"].forEach(c => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip" + (activeCat === c ? " active" : "");
-        b.textContent = t[c];
-        b.onclick = () => { activeCat = c; renderFilters(); };
-        box.appendChild(b);
-      });
-    };
+function renderResult(place) {
+const t = I18N[lang];
+const tier = getTier(place.rating);
+const badge = document.getElementById("tierBadge");
+const stage = document.getElementById("resultStage");
+badge.className = "tier-badge " + tier.cls;
+stage.className = "stage " + tier.cls;
+badge.textContent = `${t[tier.labelKey]} · ${Number(place.rating).toFixed(1)}★`;
 
-    const renderList = () => {
-      const list = document.getElementById("placeList");
-      list.innerHTML = "";
-      places.forEach((p, i) => {
-        const row = document.createElement("div");
-        row.className = "place-item";
-        row.innerHTML = `<span>${p.name} <b>(${Number(p.rating).toFixed(1)}★)</b></span><button class="btn-del" type="button">Xóa</button>`;
-        row.querySelector("button").onclick = () => {
-          places.splice(i, 1); safeSet("gacha_places", JSON.stringify(places)); renderList();
-        };
-        list.appendChild(row);
-      });
-    };
+let distText = "";
+if (userPos && place.lat != null && place.lng != null) {
+distText = ` · ${haversineKm(userPos.lat, userPos.lng, place.lat, place.lng).toFixed(1)} km`;
+}
+document.getElementById("resultName").textContent = place.name;
+document.getElementById("resultMeta").textContent = `${t[place.category] || t.other}${distText}`;
 
-    const applyLang = () => {
-      const t = I18N[lang];
-      document.getElementById("langSelect").value = lang;
-      document.getElementById("t_title").textContent = t.title;
-      document.getElementById("t_subtitle").textContent = t.sub;
-      document.getElementById("btnSpin").textContent = t.spin;
-      if (!lastPicked) {
-        document.getElementById("resultName").textContent = t.ready;
-        document.getElementById("resultMeta").textContent = t.meta;
-      } else renderResult(lastPicked);
-      renderFilters(); renderList();
-    };
+const actions = document.getElementById("resultActions");
+actions.innerHTML = "";
+const tt = place.tiktokUrl || `https://www.tiktok.com/search?q=${encodeURIComponent(place.name)}`;
+const gm = place.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`;
+actions.innerHTML += `<a class="btn-link btn-tiktok" href="${tt}" target="_blank" rel="noopener">🎵 ${t.tiktok}</a>`;
+actions.innerHTML += `<a class="btn-link btn-maps" href="${gm}" target="_blank" rel="noopener">📍 ${t.maps}</a>`;
+if (place.grabUrl) actions.innerHTML += `<a class="btn-link btn-grab" href="${place.grabUrl}" target="_blank" rel="noopener">🛵 ${t.grab}</a>`;
+if (place.shopeeUrl) actions.innerHTML += `<a class="btn-link btn-shopee" href="${place.shopeeUrl}" target="_blank" rel="noopener">🍔 ${t.shopee}</a>`;
+const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(place.name + " review")}`;
+actions.innerHTML += `<a class="btn-yt-sub" href="${yt}" target="_blank" rel="noopener">▶ ${t.yt}</a>`;
+}
 
-    document.getElementById("langSelect").onchange = e => { lang = e.target.value; safeSet("gacha_lang", lang); applyLang(); };
-    document.getElementById("btnSound").onclick = () => { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; };
-    document.getElementById("btnResetData").onclick = () => {
-      places = DEFAULT_PLACES.slice(); safeSet("gacha_places", JSON.stringify(places)); lastPicked = null; applyLang();
-    };
-    document.getElementById("btnGps").onclick = () => {
-      if (!navigator.geolocation) { document.getElementById("gpsStatus").textContent = "Không hỗ trợ GPS"; return; }
-      document.getElementById("gpsStatus").textContent = "Đang lấy vị trí...";
-      navigator.geolocation.getCurrentPosition(
-        pos => { userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude }; document.getElementById("gpsStatus").textContent = "Đã bật GPS"; if (lastPicked) renderResult(lastPicked); },
-        () => { document.getElementById("gpsStatus").textContent = "Từ chối GPS"; }
-      );
-    };
-    document.getElementById("btnSpin").onclick = () => {
-      if (spinning) return;
-      const pool = getFiltered();
-      if (!pool.length) { document.getElementById("resultName").textContent = I18N[lang].empty; document.getElementById("resultActions").innerHTML = ""; return; }
-      spinning = true; animeMode = true;
-      const stage = document.getElementById("resultStage");
-      stage.classList.add("anime-shake");
-      document.getElementById("resultActions").innerHTML = "";
-      let steps = 0;
-      const timer = setInterval(() => {
-        const pick = pool[Math.floor(Math.random() * pool.length)], tier = getTier(pick.rating);
-        accentColor = tier.color;
-        document.getElementById("resultName").textContent = pick.name;
-        document.getElementById("tierBadge").className = "tier-badge " + tier.cls;
-        document.getElementById("tierBadge").textContent = `${Number(pick.rating).toFixed(1)}★`;
-        playTone(420 + steps * 28, 0.05, "square", 0.035);
-        if (++steps >= 14) {
-          clearInterval(timer); animeMode = false; spinning = false;
-          stage.classList.remove("anime-shake");
-          lastPicked = pick;
-          renderResult(pick); spawnBurst(tier.color); playTierSound(pick.rating);
-        }
-      }, 75);
-    };
-    document.getElementById("btnToggleAdd").onclick = () => { document.getElementById("addPanel").classList.toggle("show"); document.getElementById("vipPanel").classList.remove("show"); };
-    document.getElementById("btnToggleVip").onclick = () => { document.getElementById("vipPanel").classList.toggle("show"); document.getElementById("addPanel").classList.remove("show"); };
-    document.getElementById("btnSavePlace").onclick = () => {
-      const name = document.getElementById("placeName").value.trim();
-      if (!name) return;
-      const latRaw = document.getElementById("placeLat").value.trim(), lngRaw = document.getElementById("placeLng").value.trim();
-      places.push({
-        name, category: document.getElementById("placeCategory").value,
-        rating: Math.min(5, Math.max(1, Number(document.getElementById("placeRating").value) || 4.0)),
-        lat: latRaw === "" ? null : Number(latRaw), lng: lngRaw === "" ? null : Number(lngRaw),
-        mapsUrl: document.getElementById("placeMapsUrl").value.trim(), tiktokUrl: document.getElementById("placeTiktokUrl").value.trim(),
-        grabUrl: document.getElementById("placeGrabUrl").value.trim(), shopeeUrl: document.getElementById("placeShopeeUrl").value.trim()
-      });
-      safeSet("gacha_places", JSON.stringify(places)); renderList();
-      ["placeName","placeMapsUrl","placeTiktokUrl","placeGrabUrl","placeShopeeUrl"].forEach(id => document.getElementById(id).value = "");
-    };
+function renderFilters() {
+const t = I18N[lang];
+const box = document.getElementById("categoryFilters");
+box.innerHTML = "";
+["all", "rice", "street", "drink", "other"].forEach(c => {
+const b = document.createElement("button");
+b.className = "chip" + (activeCat === c ? " active" : "");
+b.textContent = t[c];
+b.onclick = () => { activeCat = c; renderFilters(); renderList(); };
+box.appendChild(b);
+});
+}
 
-    window.addEventListener("resize", initStars);
-    initStars(); drawStars(); applyLang();
-  </script>
+function renderList() {
+const t = I18N[lang];
+const list = document.getElementById("placeList");
+list.innerHTML = "";
+const filtered = getFilteredPlaces();
+if (!filtered.length) {
+const empty = document.createElement("div");
+empty.className = "place-item";
+empty.textContent = t.empty;
+list.appendChild(empty);
+return;
+}
+filtered.forEach(p => {
+const idx = places.indexOf(p);
+const dist = (userPos && p.lat != null && p.lng != null)
+? ` · ${haversineKm(userPos.lat, userPos.lng, p.lat, p.lng).toFixed(1)} km`
+: "";
+const row = document.createElement("div");
+row.className = "place-item";
+row.innerHTML = `<span>${p.name} <b>(${Number(p.rating).toFixed(1)}★)</b>${dist}</span><button class="btn-del">Xóa</button>`;
+row.querySelector("button").onclick = () => {
+if (idx > -1) places.splice(idx, 1);
+localStorage.setItem("gacha_places", JSON.stringify(places));
+renderList();
+};
+list.appendChild(row);
+});
+}
+
+function applyLang() {
+const t = I18N[lang];
+document.getElementById("t_title").textContent = t.title;
+document.getElementById("t_subtitle").textContent = t.sub;
+document.getElementById("btnSpin").textContent = t.spin;
+if (!lastPicked) {
+document.getElementById("resultName").textContent = t.ready;
+document.getElementById("resultMeta").textContent = t.meta;
+} else {
+renderResult(lastPicked);
+}
+renderFilters();
+renderList();
+}
+
+document.getElementById("btnGps").addEventListener("click", getCurrentLocation);
+document.getElementById("radiusSelect").addEventListener("change", renderList);
+
+document.getElementById("btnSpin").addEventListener("click", () => {
+const t = I18N[lang];
+const pool = getFilteredPlaces();
+if (!pool.length) {
+document.getElementById("resultName").textContent = t.empty;
+document.getElementById("resultMeta").textContent = "";
+document.getElementById("resultActions").innerHTML = "";
+return;
+}
+speedBoost = 8;
+playTone(440, 0.12, "triangle", 0.08);
+setTimeout(() => {
+speedBoost = 1;
+const picked = pool[Math.floor(Math.random() * pool.length)];
+lastPicked = picked;
+const tier = getTier(picked.rating);
+spawnBurst(tier.color);
+playTierSound(picked.rating);
+renderResult(picked);
+}, 650);
+});
+
+document.getElementById("btnSavePlace").addEventListener("click", () => {
+const name = document.getElementById("placeName").value.trim();
+if (!name) return alert("Vui lòng nhập tên quán!");
+const category = document.getElementById("placeCategory").value;
+const rating = Math.min(5, Math.max(1, Number(document.getElementById("placeRating").value) || 4.0));
+const latVal = document.getElementById("placeLat").value.trim();
+const lngVal = document.getElementById("placeLng").value.trim();
+const newPlace = {
+name,
+category,
+rating,
+lat: latVal === "" ? null : Number(latVal),
+lng: lngVal === "" ? null : Number(lngVal),
+mapsUrl: document.getElementById("placeMapsUrl").value.trim(),
+tiktokUrl: document.getElementById("placeTiktokUrl").value.trim(),
+grabUrl: document.getElementById("placeGrabUrl").value.trim(),
+shopeeUrl: document.getElementById("placeShopeeUrl").value.trim()
+};
+places.push(newPlace);
+localStorage.setItem("gacha_places", JSON.stringify(places));
+["placeName", "placeLat", "placeLng", "placeMapsUrl", "placeTiktokUrl", "placeGrabUrl", "placeShopeeUrl"].forEach(id => {
+document.getElementById(id).value = "";
+});
+renderList();
+});
+
+document.getElementById("btnToggleAdd").addEventListener("click", () => {
+document.getElementById("addPanel").classList.toggle("show");
+document.getElementById("vipPanel").classList.remove("show");
+});
+document.getElementById("btnToggleVip").addEventListener("click", () => {
+document.getElementById("vipPanel").classList.toggle("show");
+document.getElementById("addPanel").classList.remove("show");
+});
+document.getElementById("btnSound").addEventListener("click", (e) => {
+soundOn = !soundOn;
+e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
+});
+document.getElementById("langSelect").value = lang;
+document.getElementById("langSelect").addEventListener("change", (e) => {
+lang = e.target.value;
+localStorage.setItem("gacha_lang", lang);
+applyLang();
+});
+
+window.addEventListener("resize", initStars);
+applyLang();
+initStars();
+drawStars();
+</script>
 </body>
 </html>
