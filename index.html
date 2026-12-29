@@ -24,7 +24,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
 body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; display: flex; justify-content: center; }
 .app { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; }
-
 .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.2px; }
 .brand p { font-size: 12px; color: var(--muted); }
@@ -33,22 +32,18 @@ select.ui-select, .btn-icon {
 background: var(--card); color: var(--text); border: 1px solid var(--border);
 padding: 7px 10px; border-radius: 10px; font-size: 12px; cursor: pointer;
 }
-
 .card { background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-
 .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .chip {
 background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
 padding: 5px 10px; border-radius: 99px; font-size: 12px; cursor: pointer;
 }
 .chip.active { background: #e2e8f0; color: #0f172a; border-color: #e2e8f0; font-weight: 700; }
-
 .radius-box { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap; }
 .btn-gps {
 background: #172554; color: #93c5fd; border: 1px solid #1d4ed8;
 padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
 }
-
 .stage {
 position: relative; overflow: hidden; border-radius: 14px;
 border: 1px solid var(--border); background: #050811; min-height: 215px;
@@ -66,10 +61,8 @@ border: 1px solid currentColor; text-transform: uppercase; letter-spacing: 0.6px
 .tier-blue { color: var(--tier-blue); box-shadow: 0 0 18px rgba(56,189,248,0.28); border-color: rgba(56,189,248,0.65) !important; }
 .tier-purple { color: var(--tier-purple); box-shadow: 0 0 22px rgba(192,132,252,0.35); border-color: rgba(192,132,252,0.75) !important; }
 .tier-gold { color: var(--tier-gold); box-shadow: 0 0 28px rgba(250,204,21,0.45); border-color: rgba(250,204,21,0.9) !important; }
-
 .result-name { font-size: 21px; font-weight: 900; text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
 .result-meta { font-size: 12px; color: #cbd5e1; }
-
 .actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; width: 100%; margin-top: 4px; }
 .btn-link {
 text-decoration: none; color: #fff; font-size: 12px; font-weight: 700;
@@ -83,19 +76,16 @@ padding: 8px 11px; border-radius: 10px; flex: 1 1 calc(50% - 7px); min-width: 11
 background: rgba(15,23,42,0.75); color: var(--muted); border: 1px solid var(--border);
 font-size: 11px; padding: 4px 10px; border-radius: 8px; text-decoration: none;
 }
-
 .btn-spin {
 width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 12px;
 background: linear-gradient(90deg, #38bdf8, #c084fc, #facc15);
 color: #070b14; font-size: 16px; font-weight: 900; cursor: pointer;
 }
-
 .toolbar { display: flex; gap: 8px; }
 .btn-sec {
 flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
 background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
 }
-
 .panel { display: none; flex-direction: column; gap: 9px; }
 .panel.show { display: flex; }
 label { font-size: 12px; color: var(--muted); margin-bottom: -5px; }
@@ -133,10 +123,8 @@ background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12p
 </select>
 </div>
 </div>
-
 <div class="card">
 <div class="filters" id="categoryFilters"></div>
-
 <div class="radius-box">
 <button class="btn-gps" id="btnGps">📍 GPS</button>
 <select class="ui-select" id="radiusSelect">
@@ -150,7 +138,6 @@ background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12p
 </select>
 <span id="gpsStatus">Chưa bật GPS</span>
 </div>
-
 <div class="stage" id="resultStage">
 <canvas id="starCanvas"></canvas>
 <div class="result-overlay">
@@ -160,15 +147,12 @@ background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12p
 <div class="actions" id="resultActions"></div>
 </div>
 </div>
-
 <button class="btn-spin" id="btnSpin">🎲 QUAY NGAY</button>
 </div>
-
 <div class="toolbar">
 <button class="btn-sec" id="btnToggleAdd">+ Thêm quán</button>
 <button class="btn-sec" id="btnToggleVip">👑 VIP</button>
 </div>
-
 <div class="card panel" id="addPanel">
 <h3>Thêm quán mới</h3>
 <label>Tên quán *</label>
@@ -209,7 +193,6 @@ background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12p
 <button class="btn-spin" id="btnSavePlace">Lưu quán</button>
 <div class="place-list" id="placeList"></div>
 </div>
-
 <div class="card panel" id="vipPanel">
 <h3>Gói VIP (Demo)</h3>
 <div class="vip-grid">
@@ -226,7 +209,6 @@ background: var(--card-2); padding: 8px 10px; border-radius: 8px; font-size: 12p
 </div>
 </div>
 </div>
-
 <script>
 const STORAGE_KEY = "gacha_places_v2";
 const I18N = {
@@ -236,7 +218,6 @@ ko: { title: "가챠 푸드", sub: "4.0↓ 블루 · 4.1–4.9 퍼플 · 5.0 골
 ru: { title: "Gacha Food", sub: "≤4.0 Синий · 4.1–4.9 Фиол · 5.0 Золото", spin: "🎲 КРУТИТЬ", ready: "Готово!", meta: "Нажмите для запуска звёзд", all: "Все", rice: "Рис/Лапша", street: "Стрит-фуд", drink: "Напитки", other: "Другое", tiktok: "TikTok", maps: "Карты", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "ОБЫЧНО (≤4.0★)", bPurple: "ТОП (4.1–4.9★)", bGold: "ЛЕГЕНДА (5.0★)", empty: "Нет мест в радиусе", needGps: "Сначала включите 📍 GPS" },
 zh: { title: "美食扭蛋", sub: "≤4.0 蓝 · 4.1–4.9 紫 · 5.0 金", spin: "🎲 立即抽奖", ready: "准备好了！", meta: "点击抽奖召唤星光", all: "全部", rice: "饭/面", street: "小吃", drink: "饮品", other: "其他", tiktok: "TikTok", maps: "地图", grab: "GrabFood", shopee: "ShopeeFood", yt: "YouTube", bBlue: "普通 (≤4.0★)", bPurple: "不错 (4.1–4.9★)", bGold: "超赞 (5.0★)", empty: "该范围内没有店铺", needGps: "请先点击 📍 GPS 开启定位" }
 };
-
 let lang = localStorage.getItem("gacha_lang") || "vi";
 let places = [];
 try {
@@ -250,7 +231,6 @@ let userPos = null;
 let soundOn = true;
 let audioCtx = null;
 let lastPicked = null;
-
 function playTone(freq, duration = 0.08, type = "triangle", gainVal = 0.08) {
 if (!soundOn) return;
 try {
@@ -266,7 +246,6 @@ gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
 osc.stop(audioCtx.currentTime + duration);
 } catch (_) {}
 }
-
 function playTierSound(rating) {
 if (rating >= 5.0) {
 [660, 880, 1174, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.22, "sine", 0.11), i * 75));
@@ -276,21 +255,18 @@ if (rating >= 5.0) {
 playTone(392, 0.16, "sine", 0.07);
 }
 }
-
 function getTier(rating) {
 const r = Number(rating) || 4.0;
 if (r >= 5.0) return { key: "gold", cls: "tier-gold", color: "#facc15", labelKey: "bGold" };
 if (r >= 4.1) return { key: "purple", cls: "tier-purple", color: "#c084fc", labelKey: "bPurple" };
 return { key: "blue", cls: "tier-blue", color: "#38bdf8", labelKey: "bBlue" };
 }
-
 function haversineKm(lat1, lon1, lat2, lon2) {
 const R = 6371, toRad = d => d * Math.PI / 180;
 const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
 const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
 return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
-
 function getCurrentLocation() {
 const statusEl = document.getElementById("gpsStatus");
 if (!navigator.geolocation) {
@@ -316,11 +292,9 @@ renderList();
 { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
 );
 }
-
 const canvas = document.getElementById("starCanvas");
 const ctx = canvas.getContext("2d");
 let stars = [], bursts = [], speedBoost = 1;
-
 function initStars() {
 const rect = canvas.parentElement.getBoundingClientRect();
 canvas.width = rect.width; canvas.height = rect.height;
@@ -334,7 +308,6 @@ color: palette[i % palette.length],
 alpha: Math.random() * 0.7 + 0.3
 }));
 }
-
 function spawnBurst(color) {
 const cx = canvas.width / 2, cy = canvas.height / 2;
 for (let i = 0; i < 34; i++) {
@@ -343,7 +316,6 @@ const spd = Math.random() * 4.5 + 1.8;
 bursts.push({ x: cx, y: cy, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, life: 1, color });
 }
 }
-
 function drawStars() {
 ctx.clearRect(0, 0, canvas.width, canvas.height);
 for (const s of stars) {
@@ -364,7 +336,6 @@ if (b.life <= 0) bursts.splice(i, 1);
 ctx.globalAlpha = 1;
 requestAnimationFrame(drawStars);
 }
-
 function getFilteredPlaces() {
 const maxKm = document.getElementById("radiusSelect").value;
 const allowedRadii = new Set([1, 2, 3, 5, 10, 20]);
@@ -379,6 +350,7 @@ return haversineKm(userPos.lat, userPos.lng, p.lat, p.lng) <= radiusLimit;
 return true;
 });
 }
+
 function renderResult(place) {
 const t = I18N[lang];
 const tier = getTier(place.rating);
@@ -387,14 +359,12 @@ const stage = document.getElementById("resultStage");
 badge.className = "tier-badge " + tier.cls;
 stage.className = "stage " + tier.cls;
 badge.textContent = `${t[tier.labelKey]} · ${Number(place.rating).toFixed(1)}★`;
-
 let distText = "";
 if (userPos && typeof place.lat === "number" && typeof place.lng === "number") {
 distText = ` · ${haversineKm(userPos.lat, userPos.lng, place.lat, place.lng).toFixed(1)} km`;
 }
 document.getElementById("resultName").textContent = place.name;
 document.getElementById("resultMeta").textContent = `${t[place.category] || t.other}${distText}`;
-
 const actions = document.getElementById("resultActions");
 actions.innerHTML = "";
 const tt = place.tiktokUrl || `https://www.tiktok.com/search?q=${encodeURIComponent(place.name)}`;
@@ -406,7 +376,6 @@ if (place.shopeeUrl) actions.innerHTML += `<a class="btn-link btn-shopee" href="
 const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(place.name + " review")}`;
 actions.innerHTML += `<a class="btn-yt-sub" href="${yt}" target="_blank" rel="noopener">▶ ${t.yt}</a>`;
 }
-
 function renderFilters() {
 const t = I18N[lang];
 const box = document.getElementById("categoryFilters");
@@ -419,7 +388,6 @@ b.onclick = () => { activeCat = c; renderFilters(); renderList(); };
 box.appendChild(b);
 });
 }
-
 function renderList() {
 const t = I18N[lang];
 const list = document.getElementById("placeList");
@@ -449,7 +417,6 @@ renderList();
 list.appendChild(row);
 });
 }
-
 function applyLang() {
 const t = I18N[lang];
 document.getElementById("t_title").textContent = t.title;
@@ -464,10 +431,8 @@ renderResult(lastPicked);
 renderFilters();
 renderList();
 }
-
 document.getElementById("btnGps").addEventListener("click", getCurrentLocation);
 document.getElementById("radiusSelect").addEventListener("change", renderList);
-
 document.getElementById("btnSpin").addEventListener("click", () => {
 const t = I18N[lang];
 const maxKm = document.getElementById("radiusSelect").value;
@@ -496,7 +461,6 @@ playTierSound(picked.rating);
 renderResult(picked);
 }, 650);
 });
-
 document.getElementById("btnSavePlace").addEventListener("click", () => {
 const name = document.getElementById("placeName").value.trim();
 if (!name) return alert("Vui lòng nhập tên quán!");
@@ -524,7 +488,6 @@ document.getElementById(id).value = "";
 });
 renderList();
 });
-
 document.getElementById("btnToggleAdd").addEventListener("click", () => {
 document.getElementById("addPanel").classList.toggle("show");
 document.getElementById("vipPanel").classList.remove("show");
@@ -543,7 +506,6 @@ lang = e.target.value;
 localStorage.setItem("gacha_lang", lang);
 applyLang();
 });
-
 window.addEventListener("resize", initStars);
 applyLang();
 initStars();
@@ -551,4 +513,3 @@ drawStars();
 </script>
 </body>
 </html>
-
